@@ -27,6 +27,13 @@ export async function GET(req: Request) {
             );
         }
 
+        // 중복 결제 방지: 이미 결제된 주문이면 결과 페이지로 리다이렉트
+        if (order.status === "PAID") {
+            return NextResponse.redirect(
+                `${process.env.NEXT_PUBLIC_APP_URL}/result/${orderId}`,
+            );
+        }
+
         if (order.amount !== Number(amount)) {
             console.error(
                 `[Payment Security] Amount mismatch! Order: ${order.amount}, Request: ${amount}`,
